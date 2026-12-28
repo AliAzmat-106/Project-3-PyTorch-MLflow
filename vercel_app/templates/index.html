@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore a PyTorch model of historical California housing values.">
+  <title>Haven | Housing valuation</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="Haven home">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span>haven<span class="brand-dot">.</span><small>HOUSING ANALYTICS</small></span>
+    </a>
+    <nav aria-label="Dashboard navigation">
+      <p class="nav-title">WORKSPACE</p>
+      <a class="nav-link active" href="#overview"><span class="nav-icon" aria-hidden="true">▦</span> Overview</a>
+      <a class="nav-link" href="#valuation"><span class="nav-icon" aria-hidden="true">⌂</span> Valuation</a>
+      <a class="nav-link" href="#performance"><span class="nav-icon" aria-hidden="true">↗</span> Model performance</a>
+      <a class="nav-link" href="#method"><span class="nav-icon" aria-hidden="true">◎</span> Methodology</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-note"><span class="status-dot" id="sidebar-dot"></span><span id="sidebar-status">Checking model…</span></div>
+      <p>PAI · Group Project 03</p>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar" id="overview">
+      <div><p class="eyebrow">PROPERTY INTELLIGENCE</p><h1>Housing valuation</h1></div>
+      <div class="location"><span aria-hidden="true">●</span> California, USA</div>
+    </header>
+    <section class="hero">
+      <div>
+        <p class="hero-label">CALIFORNIA HOUSING DATA</p>
+        <h2>Get a clearer view<br>of housing value.</h2>
+        <p>Estimate a historical median housing value using eight neighborhood and household characteristics.</p>
+        <a class="hero-link" href="#valuation">Start an estimate <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hero-graphic" aria-hidden="true">
+        <div class="graphic-grid"></div>
+        <div class="graphic-house">
+          <div class="roof"></div><div class="house-body"><i></i><i></i><b></b></div>
+        </div>
+        <div class="graphic-card"><span>FEATURES</span><strong>08</strong><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+    </section>
+    <div class="notice" id="notice" role="status">Checking model availability…</div>
+    <section id="valuation" class="section">
+      <div class="section-heading"><div><h2>Property value estimator</h2><p>Enter area-level characteristics from the California Housing dataset.</p></div><button class="secondary-btn" id="reset">Reset fields</button></div>
+      <div class="valuation-grid">
+        <article class="panel input-panel">
+          <div class="panel-title"><div class="panel-icon" aria-hidden="true">⌂</div><div><h3>Housing characteristics</h3><p>All eight fields are required.</p></div></div>
+          <form id="predict-form">
+            <div class="form-grid">
+              <label>Median household income <span class="field-wrap"><span class="prefix">$</span><input type="number" name="MedInc" value="45000" min="100" max="300000" step="any" required><span class="suffix">USD</span></span></label>
+              <label>Median house age <span class="field-wrap"><input type="number" name="HouseAge" value="30" min="1" max="52" step="any" required><span class="suffix">years</span></span></label>
+              <label>Average rooms <span class="field-wrap"><input type="number" name="AveRooms" value="5.5" min=".1" max="150" step="any" required><span class="suffix">per home</span></span></label>
+              <label>Average bedrooms <span class="field-wrap"><input type="number" name="AveBedrms" value="1.1" min=".1" max="40" step="any" required><span class="suffix">per home</span></span></label>
+              <label>Block-group population <span class="field-wrap"><input type="number" name="Population" value="1200" min="1" max="40000" step="1" required><span class="suffix">people</span></span></label>
+              <label>Average occupancy <span class="field-wrap"><input type="number" name="AveOccup" value="3" min=".1" max="1500" step="any" required><span class="suffix">per home</span></span></label>
+              <label>Latitude <span class="field-wrap"><input type="number" name="Latitude" value="34.05" min="32.5" max="42.1" step="any" required><span class="suffix">°</span></span></label>
+              <label>Longitude <span class="field-wrap"><input type="number" name="Longitude" value="-118.25" min="-124.5" max="-114" step="any" required><span class="suffix">°</span></span></label>
+            </div>
+            <div class="scenario-row"><span>Try example inputs:</span><button type="button" class="chip" data-example="coastal">Coastal area</button><button type="button" class="chip" data-example="inland">Inland area</button></div>
+            <button type="submit" class="primary-btn" id="predict-button">Estimate housing value <span aria-hidden="true">→</span></button>
+            <p class="error" role="alert" id="form-error" hidden></p>
+          </form>
+        </article>
+        <article class="panel result-panel">
+          <div class="panel-title"><div class="panel-icon" aria-hidden="true">$</div><div><h3>Your valuation</h3><p>Model-generated estimate</p></div></div>
+          <div class="estimate-box" aria-live="polite">
+            <p>ESTIMATED MEDIAN VALUE</p>
+            <strong id="price">—</strong>
+            <span>US dollars · historical benchmark</span>
+          </div>
+          <div class="result-details">
+            <div><span>Model type</span><strong>Neural network</strong></div>
+            <div><span>Prediction target</span><strong>Census block group</strong></div>
+            <div><span>Selected model</span><strong id="selected-model">—</strong></div>
+            <div><span>Held-out test MAE</span><strong id="result-mae">—</strong></div>
+          </div>
+          <div class="result-note" id="out-of-range" hidden></div>
+          <div class="result-note"><strong>About this estimate</strong><p>Trained on 1990 census data, with recorded targets capped near $500,000. This is not a current market appraisal.</p></div>
+        </article>
+      </div>
+    </section>
+    <section id="performance" class="section">
+      <div class="section-heading"><div><h2>Model performance</h2><p>Metrics from the held-out test set, not training data.</p></div><span class="tag" id="test-samples">Awaiting training</span></div>
+      <div class="metric-grid">
+        <article class="panel metric"><div class="metric-heading"><span>R² score</span><span class="metric-icon" aria-hidden="true">↗</span></div><strong id="metric-r2">—</strong><p>Higher is generally better</p></article>
+        <article class="panel metric"><div class="metric-heading"><span>Mean absolute error</span><span class="metric-icon" aria-hidden="true">≋</span></div><strong id="metric-mae">—</strong><p>Average absolute error in USD</p></article>
+        <article class="panel metric"><div class="metric-heading"><span>Root mean squared error</span><span class="metric-icon" aria-hidden="true">∿</span></div><strong id="metric-rmse">—</strong><p>Penalizes larger errors</p></article>
+      </div>
+      <div class="chart-grid">
+        <article class="panel chart-panel"><h3>Learning curve</h3><p>RMSE by epoch for the selected model</p><div class="legend"><span><i class="blue"></i>Training</span><span><i class="teal"></i>Validation</span></div><canvas id="loss-chart" role="img" aria-label="Training and validation RMSE by epoch"></canvas></article>
+        <article class="panel chart-panel"><h3>Actual vs. predicted</h3><p>Sample of held-out test predictions (USD)</p><div class="legend"><span><i class="blue"></i>Test samples</span><span><i class="teal"></i>Perfect prediction</span></div><canvas id="scatter-chart" role="img" aria-label="Actual versus predicted house values"></canvas></article>
+      </div>
+      <article class="panel comparison-panel"><div><h3>Experiment comparison</h3><p>Validation RMSE · lower is better</p></div><div id="comparison" class="comparison">Train the model to compare runs.</div></article>
+    </section>
+    <section id="method" class="section">
+      <div class="section-heading"><div><h2>How it works</h2><p>Reproducible PyTorch regression workflow.</p></div></div>
+      <div class="method-grid">
+        <article class="panel"><span class="method-icon">01</span><h3>Prepare</h3><p>Split 20,640 census block groups into 70% training, 15% validation and 15% testing. Fit normalization on training data only.</p></article>
+        <article class="panel"><span class="method-icon">02</span><h3>Train &amp; tune</h3><p>Train a feed-forward ANN with MSE loss and Adam. Optuna searches model settings; MLflow records each experiment.</p></article>
+        <article class="panel"><span class="method-icon">03</span><h3>Evaluate &amp; predict</h3><p>Choose the lowest validation RMSE, assess the held-out test set, then serve the saved model with Flask.</p></article>
+      </div>
+      <p class="source">Dataset: <a href="https://scikit-learn.org/stable/datasets/real_world.html#california-housing-dataset" target="_blank" rel="noopener noreferrer">California Housing (scikit-learn)</a> · Educational use only.</p>
+    </section>
+    <footer>Haven Housing Analytics <span>PyTorch · MLflow · Optuna · Flask</span></footer>
+  </main>
+</body>
+</html>
