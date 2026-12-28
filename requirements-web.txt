@@ -1,0 +1,4 @@
+# Install CPU PyTorch before these requirements (see render.yaml).
+torch>=2.6
+Flask>=3,<4
+gunicorn>=22,<26
