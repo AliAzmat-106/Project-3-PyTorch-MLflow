@@ -1,0 +1,8 @@
+# Use the CPU-only PyTorch installation command in README.md first.
+torch>=2.6
+scikit-learn>=1.5,<2
+numpy>=1.26,<3
+mlflow>=3,<4
+optuna>=4,<5
+Flask>=3,<4
+gunicorn>=22,<26
